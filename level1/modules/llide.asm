@@ -48,13 +48,19 @@
 * RdWord - read one data-register word into D (hardware-native byte order).
 * Pico-Thing has a 16-bit data register (no latch); the CoCo IDE reads the
 * low byte from the data register (latching the high byte) then the high
-* byte from the latch.
+* byte from the latch.  The microlind runs a CompactFlash card in 8-bit
+* mode, where both bytes come through the data register in turn.
 RdWord              macro
                   IFNE    picothing
                     ldd       DataReg,x read the 16-bit data register (no latch)
                   ELSE
+                  IFNE    microlind
+                    lda       DataReg,x low byte
+                    ldb       DataReg,x then the high byte
+                  ELSE
                     lda       DataReg,x low byte (latches the high byte)
                     ldb       Latch,x   high byte from the latch
+                  ENDC
                   ENDC
                     endm
 
@@ -63,8 +69,23 @@ WrWord              macro
                   IFNE    picothing
                     std       DataReg,x write the 16-bit data register (no latch)
                   ELSE
+                  IFNE    microlind
+                    sta       DataReg,x low byte
+                    stb       DataReg,x then the high byte
+                  ELSE
                     stb       Latch,x   high byte to the latch first
                     sta       DataReg,x low byte triggers the 16-bit write
+                  ENDC
+                  ENDC
+                    endm
+
+* IdWord - read one word of identify data into D as a number.
+IdWord              macro
+                  IFNE    microlind
+                    ldb       DataReg,x low byte comes first
+                    lda       DataReg,x
+                  ELSE
+                    ldd       DataReg,x
                   ENDC
                     endm
 
@@ -580,6 +601,16 @@ t@                  sty       V.CurDTbl,u
                     tst       ,y                  test device's stat byte
                     lbne      initdone            if not zero, init already done
 * Here we must initialize the device by IDENTIFYING it.
+                  IFNE    microlind
+* A card starts out in 16-bit mode; select 8-bit transfers.
+                    lda       #1
+                    sta       Features,x
+                    lda       #S$SETFEA
+                    sta       Command,x
+                    ldd       #NBUSY    /BUSY
+                    lbsr      StatusWait wait for proper condition
+                    lbcs      ex@       branch if error
+                  ENDC
 * First, try sending the ATA IDENTIFY DRIVE code
                     lda       #$EC                ATA identify command
                     sta       Command,x           write it
@@ -597,7 +628,7 @@ slow@               decb                          CRH wait for much more than 40
                     bne       slow@
                     ldd       #NBUSY
                     lbsr      StatusWait          wait for proper condition
-                    bcs       ex@                 branch if error
+                    lbcs      ex@                 branch if error
                     lsra                          shift error bit into carry
                     bcs       timeout             if not error, we're ok
                     ldd       #NBUSYDRQ
@@ -630,29 +661,29 @@ ATAIdent
                     ldd       #NBUSYDRDY          /BUSY and DRDY
                     lbsr      StatusWait          wait for proper condition
                     bcs       ex@                 branch if error
-                  IFNE    picothing
+                  IFNE    picothing+microlind
 * Harvest C/H/S and LBA sector values.
 * Note: ldd DataReg,x gives A=D8-D15 (high), B=D0-D7 (low) [big-endian hardware]
 * std stores A (high) first so no byte swap is needed for the geometry fields.
-                    ldd       DataReg,x ignore word 0
-                    ldd       DataReg,x word 1: cylinders
+                    IdWord              ignore word 0
+                    IdWord              word 1: cylinders
                     std       1,y       save cylinders (A=high, B=low, big-endian)
-                    ldd       DataReg,x ignore word 2
-                    ldd       DataReg,x word 3: heads
+                    IdWord              ignore word 2
+                    IdWord              word 3: heads
                     stb       3,y       save heads (B = low byte D0-D7)
-                    ldd       DataReg,x ignore word 4
-                    ldd       DataReg,x ignore word 5
-                    ldd       DataReg,x word 6: sectors per track
+                    IdWord              ignore word 4
+                    IdWord              ignore word 5
+                    IdWord              word 6: sectors per track
                     std       4,y       save sectors/track (big-endian)
 * Discard words 7-48 (42 words); ldd clobbers B so use a stack counter.
                     ldb       #42
                     pshs      b         save counter on stack
-l@                  ldd       DataReg,x read and discard word
+l@                  IdWord              read and discard word
                     dec       ,s        decrement counter
                     bne       l@
                     puls      b         clean stack
 * Read word 49: A=D8-D15 (high byte); LBA capability is bit 9 = bit 1 of A.
-                    ldd       DataReg,x word 49: capabilities
+                    IdWord              word 49: capabilities
                     anda      #%00000010 LBA allowed on this drive?
                     beq       nope@
                     ldb       #$05      initialized (bit 0) and LBA (bit 2) flags
@@ -660,13 +691,13 @@ l@                  ldd       DataReg,x read and discard word
 * Since we are LBA mode, get the number of LBA sectors in words 60-61.
                     ldb       #10       skip words 50-59
                     pshs      b         save counter on stack
-more@               ldd       DataReg,x read and discard
+more@               IdWord              read and discard
                     dec       ,s        decrement counter
                     bne       more@
                     puls      b         clean stack
-                    ldd       DataReg,x word 60: LBA sectors low
+                    IdWord              word 60: LBA sectors low
                     std       3,y       save (big-endian)
-                    ldd       DataReg,x word 61: LBA sectors high
+                    IdWord              word 61: LBA sectors high
                     std       1,y       save (big-endian)
                     ldb       #256-62   words remaining to drain
                     bra       left@     go on
@@ -675,7 +706,7 @@ nope@               ldb       #$01      initialized, CHS mode flag
 * Drain remaining words to end of IDENTIFY response.
                     ldb       #256-50
 left@               pshs      b         save counter on stack
-lft@                ldd       DataReg,x read and discard word
+lft@                IdWord              read and discard word
                     dec       ,s        decrement counter
                     bne       lft@
                     puls      b         clean stack

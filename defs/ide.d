@@ -25,6 +25,7 @@ A$STOP              EQU       $1B
 *
 S$READ              EQU       $20
 S$WRITE             EQU       $30
+S$SETFEA            EQU       $EF                 set features
 
 *
 * IDE Registers
