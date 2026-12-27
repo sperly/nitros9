@@ -51,12 +51,25 @@ CheckState          ldb       P$State,x ; get state
                     ldd       R$Y,s     ; get caller's Y
 * Set up new return stack for RTI.
                     pshs      u,y,d     ; new PC (sigvec), new U (sigdat), same Y
+                  IFNE    H6309
+* The native mode frame has W between B and DP.
+                    ldu       6+R$X,s   ; old X via U
+                    ldb       6+R$DP,s  ; and old DP
+                    pshs      u,b       ; same X, same DP
+                    ldw       9+R$W,s   ; old W
+                    pshsw               ; same W
+                    ldb       <P$Signal,x ; signal
+                    pshs      b         ; new B (signal)
+                    ldd       12+R$CC,s ; old CC and A via D
+                    pshs      d         ; same A / CC
+                  ELSE
                     ldu       6+R$X,s   ; old X via U
                     lda       <P$Signal,x ; signal ...
                     ldb       6+R$DP,s  ; and old DP ...
                     tfr       d,y       ; via Y
                     ldd       6+R$CC,s  ; old CC and A via D
                     pshs      u,y,d     ; same X, same DP / new B (signal), same A / CC
+                  ENDC
                     clrb                ; clear B
 savesig@            stb       <P$Signal,x ; clear process's signal
 restorevec@         ldd       <P$SWI2,x ; get SWI2 vector stored in process descriptor
