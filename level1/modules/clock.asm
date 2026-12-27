@@ -156,6 +156,23 @@ around@
                     lda       #$01      bit 0 = enable
                     sta       >TICK.Ctrl start tick timer
                   ELSE
+                  IFNE    microlind
+* microlind: timer 1 of the 65C22 VIA ticks on IRQ.  The devices behind the
+* interrupt controller use FIRQ, which the ROM has set to save all
+* registers, so the same routine serves both.
+                    pshs      cc        save the interrupt state
+                    orcc      #IntMasks mask interrupts while arming the timer
+                    leax      SvcIRQ,pcr
+                    stx       <D.FIRQ
+                    lda       #VIA.Free timer 1 runs continuously
+                    sta       >VIA.ACR
+                    ldd       #TickCnt
+                    stb       >VIA.T1LL
+                    sta       >VIA.T1CH load and start the timer
+                    lda       #$80+VIA.T1 enable its interrupt
+                    sta       >VIA.IER
+                    clr       >IRQCtl   let every device request through
+                  ELSE
                     ifne      wildbits
 * Use the SOF to get a 1/60th or 1/70th interrupt
                     pshs      cc
@@ -283,6 +300,7 @@ ClkEx
                     endc
                     endc
                   ENDC
+                  ENDC
                     puls      cc,pc
 
 *
@@ -297,6 +315,14 @@ SvcIRQ
                     bmi       ClearInt  bit 7 set = tick timer fired
                     jmp       [>D.SvcIRQ] else service other possible IRQ
 ClearInt
+                  ELSE
+                  IFNE    microlind
+                    orcc      #IntMasks IRQ leaves FIRQ enabled
+                    lda       >VIA.IFR
+                    bita      #VIA.T1
+                    bne       ClearInt  timer 1 fired
+                    jmp       [>D.SvcIRQ] else service other possible IRQ
+ClearInt            lda       >VIA.T1CL clear the timer interrupt
                   ELSE
                     ifne      wildbits
                     lda       INT_PENDING_0
@@ -338,6 +364,7 @@ L0032
                     bmi       L0032               branch if sync flag on
                     jmp       [>D.SvcIRQ]         else service other possible IRQ
 L0032               tst       PIA0Base+2          clear interrupt
+                  ENDC
                   ENDC
                     endc
                     endc

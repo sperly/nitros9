@@ -38,6 +38,7 @@ while IFS= read -r makefile; do
 done < <(find recipes -mindepth 2 -maxdepth 3 -name makefile -print | sort)
 
 make -C recipes/corsham check
+make -C recipes/microlind
 
 make -C recipes/coco/floppy
 make -C recipes/coco/dw

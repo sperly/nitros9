@@ -33,6 +33,9 @@ krnslot
 rel_picothing
 rel_picothing.srec
 helpmsg
+recipes/microlind/bootrom
+recipes/microlind/romfont
+recipes/microlind/start.rom
 *.dsk
 *.srec
 

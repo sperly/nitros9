@@ -200,11 +200,15 @@ InstStr             equ       *
                   IFNE    picothing
                     fcc       "Pico-Thing"
                   ELSE
+                  IFNE    microlind
+                    fcc       "microlind"
+                  ELSE
                   IFNE    immunity
                     fcc       "Color Computer 2 + i-MMU-nity"
                   ELSE
                     fcc       "Unknown Machine"
                   ENDC            match IFNE immunity
+                  ENDC            match IFNE microlind
                   ENDC            match IFNE picothing
                   ENDC            match IFNE wildbits
                   ENDC            match IFNE corsham
