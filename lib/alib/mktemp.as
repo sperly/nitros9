@@ -1,40 +1,36 @@
-******************************************
-*
-* This subroutine creates a temorary filename
-* by adding a "." and a 2digit hex value based
-* on the process id.
-* IMPORTANT: there must be room after the filename
-* for at least 6 bytes!! Filename must be variable
-* area, not parameter or program sections!!!
+;;; MKTEMP
+;;;
+;;; Create a temporary filename; this routine does not create a file.
+;;;
+;;; Dependencies: BIN2HEX
+;;;
+;;; Entry:   X = The address of the writable filename buffer.
+;;;
+;;; Preserves: all registers except CC.
+;;;
+;;; This subroutine creates a temporary filename by adding a "." and a two
+;;; digit hexadecimal value based on the process ID.
+;;;
+;;; IMPORTANT: there must be room after the filename
+;;; for at least 6 bytes. Filenames must be in variable area, not parameter or
+;;; program sections.
 
-* OTHER MODULES NEEDED: BIN_HEX
+                    section   .text
 
-* ENTRY: X= filename
+MKTEMP:             pshs      d,x,y
 
-* EXIT: no registers (expect cc) modified
-*       filename ends in ".processid",$0d
+                    os9       F$PrsNam            find end of name
+                    tfr       y,x
 
- nam Make Unique Filename
- ttl Assembler Library Module
+                    lda       #'.
+                    sta       ,x+                 put "." in name
 
+                    os9       F$ID
+                    tfr       a,b                 convert to 4 digit hex
+                    lbsr      BIN2HEX
+                    std       ,x++
+                    lda       #$0d                end name with cr
+                    sta       ,x
+                    puls      d,x,y,pc
 
- section .text
-
-MKTEMP:
- pshs d,x,y
-
- OS9 F$PrsNam find end of name
- tfr y,x
-
- lda #'.
- sta ,x+ put "." in name
-
- OS9 F$ID
- tfr a,b convert to 4 digit hex
- lbsr BIN2HEX 
- std ,x++
- lda #$0d end name with cr
- sta ,x
- puls d,x,y,pc
-
- endsect
+                    endsect

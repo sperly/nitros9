@@ -1,110 +1,95 @@
-****************************************
+;;; DEC_BIN
+;;;
+;;; Decimal to binary conversion routine.
+;;;
+;;; Dependencies: DECTAB$, IS_DIGIT, IS_TERMIN
+;;;
+;;; Entry:   X = An ASCII string of 1 to 5 decimal digits terminated with a
+;;;              space, comma, carriage return, or null. A leading minus sign
+;;;              gives the two's complement of the value.
+;;;          U = The caller's data area, which holds the one-byte sign flag.
+;;;
+;;; Exit:    D = The binary value.
+;;;          Y = The address of the terminator, or the address after the
+;;;              error character.
+;;;         CC = Carry set if an error occurred (too large, or not numeric),
+;;;              with D zero.
+;;;
 
-* DECIMAL to BINARY conversion routine
+                    section   .bss
+nega                rmb       1
+                    endsect
 
-* OTHER MODULES NEEDED: DECTAB$, IS_TERMIN
+                    section   .text
 
-* ENTRY: X = start of asci decimal string terminated by
-*            a space, comma, CR or null.
+DEC_BIN:            clra                          set result to 0
+                    clrb
+                    pshs      a,b,x
+                    leas      -1,s                temp variable
 
-* EXIT: D = binary value
-*       CC carry set if error (too large, not numeric)
-*       Y = terminator or error char.
+                    clr       nega,u
+                    ldb       ,x+
+                    cmpb      #'-
+                    bne       decbn15
+                    stb       nega,u
+decbn1              ldb       ,X+                 get a digit
+decbn15             lbsr      IS_DIGIT
+                    bne       decbn3              end of string...
+                    inca                          bump string len
+                    bra       decbn1              loop for whole string
 
- nam Convert Decimal String to Binary
- ttl Assembler Library Module
+decbn3              lbsr      IS_TERMIN           valid terminator?
+                    bne       error
 
+ok                  tsta                          length = 0?
+                    beq       error               yes, error
+                    cmpa      #5                  more than 5 digits?
+                    bhi       error               yes, error
 
- section .bss
-nega rmb 1
- endsect
+                    ldx       3,s                 get start of string again
 
- section .text
+                    pshs      A
+                    lda       ,x
+                    cmpa      #'-
+                    bne       decbn35
+                    leax      1,x
+decbn35             lda       #5                  max length
+                    suba      ,S+                 adjust for offset
+                    asla                          2 bytes per table entry
+                    leay      DECTAB$,PCR         addr of conversion table
+                    leay      A,Y                 add in offset for actual len
 
-DEC_BIN:
- clra set result to 0
- clrb
- pshs a,b,x
- leas -1,s temp variable
+decbn4              lda       ,X+                 get a digit
+                    suba      #$30                strip off ASCII
+                    beq       decbn6              zero, skip
+                    sta       ,s                  save digit=# of adds
+                    ldd       1,S                 get binary data
 
- clr nega,u
- ldb ,x+
- cmpb #'-
- bne decbn15
- stb nega,u
-decbn1
- LDB ,X+ get a digit
-decbn15
- LBSR IS_DIGIT
- bne decbn3 end of string...
- INCA bump string len
- BRA decbn1 loop for whole string
+decbn5              addd      ,Y                  add in table value
+                    bcs       error               past 0, too big
+                    dec       ,S                  count down digit size
+                    bne       decbn5              loop til 0
+                    std       1,S                 save binary data
 
-decbn3
- lbsr IS_TERMIN valid terminator?
- bne error
+decbn6              leay      2,Y                 next entry
+                    tst       1,y                 end of table?
+                    bne       decbn4              loop til done
+                    clr       ,s+                 clean up and clear carry
+                    bra       exit
 
-ok
- TSTA length = 0?
- BEQ error yes, error
- CMPA #6 more than 6 chars?
- BHI error yes, error
+error               clr       1,s                 force data = 0
+                    clr       2,s
+                    com       ,s+                 clean up and set carry
 
- ldx 3,s get start of string again
+exit                tfr       x,y                 end of string/error char
+                    puls      a,b,x
+                    bcs       leave
+                    tst       nega,u
+                    beq       leave
+                    subd      #$0001
+                    coma
+                    comb
+                    andcc     #$FE
+leave               rts
 
- PSHS A
- lda ,x
- cmpa #'-
- bne decbn35
- leax 1,x
-decbn35 
- LDA #5 max length
- SUBA ,S+ adjust for offset
- ASLA 2 bytes per table entry
- LEAY DECTAB$,PCR addr of conversion table
- LEAY A,Y add in offset for actual len
-
-decbn4
- LDA ,X+ get a digit
- SUBA #$30 strip off ASCII
- BEQ decbn6 zero, skip
- sta ,s save digit=# of adds
- LDD 1,S get binary data
-
-decbn5
- ADDD ,Y add in table value
- BCS error past 0, too big
- DEC ,S count down digit size
- BNE decbn5 loop til 0
- STD 1,S save binary data
-
-
-decbn6
- LEAY 2,Y next entry
- tst 1,y end of table?
- BNE decbn4 loop til done
- clr ,s+ clean up and clear carry
- bra exit
-
-
-error
- clr 0,s force data = 0
- clr 1,s
- com ,s+ clean up and set carry
-
-exit
- tfr x,y end of string/error char
- puls a,b,x
- bcs leave
- tst nega,u
- beq leave
- subd #$0001
- coma
- comb
- andcc #$FE
-leave
- rts
-
-
- endsect
-
+                    endsect

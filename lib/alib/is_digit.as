@@ -1,29 +1,21 @@
-*****************************************
+;;; IS_DIGIT
+;;;
+;;; Test if a character is a digit from 0-9.
+;;;
+;;; Entry:   B = The character to test.
+;;;
+;;; Exit:   CC = Zero is 1 if the character is a digit; otherwise, 0.
+;;;
 
-* See if character in "B" is a digit 0..9
+                    section   .text
 
-* OTHER MODULES NEEDED: none
+IS_DIGIT:           cmpb      #'0
+                    blo       no                  not digit, zero cleared
+                    cmpb      #'9                 if equal, zero set
+                    bhi       no                  not digit, zero cleared
+                    orcc      #%00000100          set zero
 
-* ENTRY: B=character to test
+no                  rts
 
-* EXIT: CC zero=1 if digit, 0 if not
-
- nam Is Char a Digit?
- ttl Assembler Library Module
-
-
- section .text
-
-
-IS_DIGIT:
- cmpb #'0 
- blo no not digit, zero cleared
- cmpb #'9 if equal, zero set
- bhi no not digit, zero cleared
- orcc #%00000100 set zero
-
-no
- rts
-
- endsect
+                    endsect
 

@@ -1,40 +1,34 @@
-***********************************
+;;; PRINTS
+;;;
+;;; Print an embedded, null-terminated string to the standard output.
+;;;
+;;; Dependencies: PUTS
+;;;
+;;; Entry:  None
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
+;;;
+;;; The null-terminated string follows the PRINTS call:
+;;;
+;;;          LBSR PRINTS
+;;;          fcc /this is stuff to print/
+;;;          fcb $0d  * a new line
+;;;          fcc /more stuff to print/
+;;;          fcb $0d,0  the end
 
-* Print a program-embedded, null terminated string to standard out.
+                    section   .text
 
-* OTHER MODULES NEEDED: puts
+PRINTS:             pshs      x,u
+                    ldx       4,s                 get start of string (old return address)
+                    tfr       x,u                 copy it
 
-* ENTRY: Null terminated string must follow PRINTS call
-*        eg: LBSR PRINTS
-*            fcc /this is stuff to print/
-*            fcb $0d  * a new line
-*            fcc /more stuff to print/
-*            fcb $0d,0  the end
-*            lda #xx or whatever..
-*            * the rest of the program....
+loop                tst       ,u+                 advance U to end of string
+                    bne       loop
 
-* EXIT: CC carry set if error
-*       B error code (if any)
+                    stu       4,s                 one past null=return address
+                    lbsr      PUTS                print from orig pos.
+                    puls      x,u,pc              return to caller
 
-
- nam Print Embedded String to Std. Out
- ttl Assembler Library Module
-
-
- section .text
-
-PRINTS:
- pshs x,u
- ldx 4,s get start of string (old return address)
- tfr x,u copy it
-
-loop
- tst ,u+ advance U to end of string
- bne loop
-
- stu 4,s one past null=return address
- lbsr PUTS print from orig pos.
- puls x,u,pc return to caller
-
- endsect
+                    endsect
 

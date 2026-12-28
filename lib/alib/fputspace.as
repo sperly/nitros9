@@ -1,22 +1,17 @@
-****************************************
+;;; FPUTSPACE
+;;;
+;;; Prints a space to a device.
+;;;
+;;; Dependencies: FPUTC
+;;;
+;;; Entry:   A = The path to print to.
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
 
-* Subroutine to print a space
+                    section   .text
 
-* OTHER MODULES REQUIRED: FPUTC
+FPUTSPACE:          ldb       #$20
+                    lbra      FPUTC
 
-* ENTRY: A=path
-
-* EXIT: CC carry set if error (from I$WritLn)
-*       B  error code if any.
-
- nam Output One Space Char.
- ttl Assembler Library Module
-
-
- section .text
-
-FPUTSPACE:
- ldb #$20
- lbra FPUTC
-
- endsect
+                    endsect

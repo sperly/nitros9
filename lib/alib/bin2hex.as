@@ -1,37 +1,29 @@
-****************************************
+;;; BIN2HEX
+;;;
+;;; Convert a byte to two hexadecimal digits.
+;;;
+;;; Entry:   B = The binary value to convert.
+;;;
+;;; Exit:    A = The ASCII hexadecimal digit for the high four bits.
+;;;          B = The ASCII hexadecimal digit for the low four bits.
 
-* Convert hex byte to 2 hex digits
+                    section   .text
 
-* OTHER MODULES REQUIRED: none
+BIN2HEX:            pshs      b
+                    lsrb                          get msn
+                    lsrb
+                    lsrb
+                    lsrb
+                    bsr       ToHex               convert msn
+                    tfr       b,a                 1st digit in A
+                    puls      b                   get lsn
+                    andb      #%00001111          keep lsn
 
-* ENTRY: B= value to convert
+ToHex               addb      #'0                 convert to ascii
+                    cmpb      #'9
+                    bls       ToHex1
+                    addb      #7                  convert plus 9 to A..F
+ToHex1              rts
 
-* EXIT: D=2 byte hex digits
-
-
- nam Convert Byte to Hex
- ttl Assembler Library Module
-
- section .text
-
-BIN2HEX:
- pshs b
- lsrb get msn
- lsrb
- lsrb
- lsrb fall through to convert msn and return
- bsr ToHex
- tfr b,a 1st digit in A
- puls b get lsn
- andb #%00001111 keep msn
-
-ToHex
- addb #'0 convert to ascii
- cmpb #'9
- bls ToHex1
- addb #7 convert plus 9 to A..F
-ToHex1
- rts
-
- endsect
+                    endsect
 

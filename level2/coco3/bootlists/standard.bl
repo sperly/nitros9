@@ -1,8 +1,6 @@
 ***************************************
 * NitrOS-9 Level 2 CoCo 3 Bootlist
 *
-* $Id$
-*
 * This bootlist is presented as an example for creating custom bootfiles.
 * A module may be excluded from the bootfile if an asterisk (*) is the
 * first character of the line.
@@ -120,9 +118,9 @@
 ../MODULES/SCF/scf.mn
 *
 * CoCo 3 I/O sub-drivers
-* Keyboard modules: choose cc3 for CoCo 3 keyboard
 ../MODULES/SCF/vtio.dr
-../MODULES/SCF/keydrv_cc3.sb
+* Shared high-resolution application screen services
+../MODULES/SCF/co3hires.sb
 * Sound module: CoCo 3 built-in sound generator
 ../MODULES/SCF/snddrv_cc3.sb
 * Joystick modules: choose joy for hi-res joystick adapter or

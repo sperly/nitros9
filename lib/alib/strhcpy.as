@@ -1,32 +1,27 @@
-**********************************
+;;; STRHCPY
+;;;
+;;; Copy a sign bit-terminated string.
+;;;
+;;; Dependencies: STRHLEN, MEMMOVE
+;;;
+;;; Entry:   X = The address of the string to copy.
+;;;          Y = The address of the location to copy the string to.
+;;;
+;;; Exit:  None.
+;;;
+;;; Preserves: all registers except CC.
+;;;
+;;; Ensure that there is room in the copy buffer.
+;;;
+;;; This routine doesn't change the sign bit of the last character.
 
-* STRHCPY: copy sign-bit terminated string
-*          User must ensure there is room in buffer!!!
-*          See also PARSNSTR, this routine does not change
-*          sign-bit termination.
+                    section   .text
 
-* OTHER MODULES NEEDED: strhlen,memmove
+STRHCPY:            pshs      d
+                    lbsr      STRHLEN             find length of string
+                    lbsr      MEMMOVE             move it
+                    puls      d,pc
 
-
-* ENTRY: X=start of string to move
-*        Y=buffer for copy of string
+                    endsect
 
 
-* EXIT:  all regs preserved (except cc)
-
-
- nam Copy sign-bit terminated String
- ttl Assembler Library Module
-
-
- section .text
-
-STRHCPY:
- pshs d
- lbsr STRHLEN find length of string
- lbsr MEMMOVE move it
- puls d,pc
-
- endsect
-
-  

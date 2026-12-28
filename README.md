@@ -1,35 +1,59 @@
-# The NitrOS-9 Repository (on GitHub)
+# NitrOS-9
 
-NitrOS-9 is a community-based distribution of the Microware OS-9 operating system for the 6809 that was introduced in the late 1970s and sold into the 1980s.
+NitrOS-9 is a community-maintained distribution of Microware OS-9 for the
+Motorola 6809 and Hitachi 6309 processors. It supports the Tandy Color
+Computer family and several other 6809-based systems.
 
-The Hitachi 6309, which contains additional registers and enhanced instructions, is also supported.
+## Repository layout
 
-Here are the current ports of NitrOS-9 available:
+- `level1/`, `level2/`, and `level3/` contain operating-system source arranged
+  by OS level and target platform.
+- `defs/` contains shared assembler definitions.
+- `lib/` contains shared libraries.
+- `recipes/` contains the supported disk-image and distribution builds.
+- `scripts/` contains repository maintenance, formatting, and
+  reverse-engineering utilities.
+- `archive/` preserves unsupported and historical material.
 
-| Computer  | Port | Processor |
-| ------------- | ------------- |  ------------- |
-| TRS-80 Color Computer  | NitrOS-9 Level 1 | 6809 & 6309 |
-| Radio Shack Color Computer 2 | NitrOS-9 Level 1 | 6809 & 6309 |
-| Tandy Color Computer 3 | NitrOS-9 Level 2 | 6809 & 6309 |
-| CoCo 3 FPGA | NitrOS-9 Level 2 | 6809 |
-| Dragon 64 & Tano Dragon | NitrOS-9 Level 1 | 6809 |
-| Dragon Alpha | NitrOS-9 Level 1 | 6809 |
-| Atari w/ Liber809 | NitrOS-9 Level 1 | 6809 |
-| Corsham 6809 SS-50 | NitrOS-9 Level 1 | 6809 |
+See [Repository layout](docs/repository-layout.md) for details and
+[Supported ports](docs/supported-ports.md) for the current target matrix.
 
-# Downloading and Building
+## Building
 
-In order to build NitrOS-9, you need the following:
+Install the following tools and ensure they are on `PATH`:
 
-- [lwtools](http://lwtools.projects.l-w.ca). This package contains the required 6809 assembler and linker.
-- [ToolShed](https://github.com/n6il/toolshed). ToolShed provides file system tools for creating disk images, copying files to and from those disk images, and more.
+- [LWTOOLS](http://lwtools.projects.l-w.ca), including `lwasm`, `lwlink`, and
+  `lwar`
+- [ToolShed](https://github.com/n6il/toolshed), including the `os9` utilities
+- `make`
 
-Once downloaded and installed, you can build the entire project:
+Recipes that package BASIC09 require a sibling checkout of
+[nitros9-languages](https://github.com/nitros9project/nitros9-languages).
+Some expanded recipes also use
+[nitros9-apps](https://github.com/nitros9project/nitros9-apps):
 
+```text
+parent/
+  nitros9/
+  nitros9-apps/
+  nitros9-languages/
 ```
+
+Set `NITROS9_APPS_DIR` or `LANGUAGES` to use another layout.
+
+To build the CoCo 3 Level 2 floppy image:
+
+```sh
 export NITROS9DIR=$HOME/nitros9
-make
+make -C recipes/coco3/floppy
 ```
 
-The result is a number of disk images (ending in .dsk) that can be used on real floppy drives, emulators, and DriveWire.
+Each recipe writes its output into its own directory. See the
+[recipe documentation](recipes/README.md) for the available builds.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and commit guidance.
+
+Historical release notes and migrated project files are retained under
+[`archive/project-history`](archive/project-history/README.md).

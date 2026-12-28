@@ -1,30 +1,26 @@
-**********************************
+;;; STRLEN
+;;;
+;;; Find the length of a null-terminated string.
+;;;
+;;; Entry:   X = The address of the string.
+;;;
+;;; Exit:    D = The length of the string.
+;;;
+;;; Preserves: all registers except D and CC.
+;;;
+;;; The null byte is not included in the count.
 
-* String Length: find length of null terminated string.
-*  note:null NOT included in count.
+                    section   .text
 
-* ENTRY: X=start of string
+STRLEN:             pshs      x
+                    ldd       #-1                 comp for inital inc
 
-* EXIT: D=length
-*       all other regs (except cc) preserved
+loop                addd      #1                  bump count
+                    tst       ,x+                 end?
+                    bne       loop
 
- nam Find String Length
- ttl Assembler Library Module
+                    puls      x,pc
+
+                    endsect
 
 
- section .text
-
-STRLEN:
- pshs x
- ldd #-1 comp for inital inc
-
-loop
- addd #1 bump count
- tst ,x+ end?
- bne loop
-
- puls x,pc
-
- endsect
-
-  

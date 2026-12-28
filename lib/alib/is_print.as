@@ -1,30 +1,23 @@
-*****************************************
+;;; IS_PRINT
+;;;
+;;; Test if a character is a printable character from $20-$7E.
+;;;
+;;; Dependencies: IS_CNTRL
+;;;
+;;; Entry:   B = The character to test.
+;;;
+;;; Exit:   CC = Zero is 1 if the character is printable; otherwise, 0.
+;;;
 
-* See if character in "B" is a printable character
-* controls are defined as $00..$1F and $7F+ -- all others are printable
+                    section   .text
 
-* OTHER MODULES NEEDED: IS_CNTRL
+IS_PRINT:           lbsr      IS_CNTRL
+                    beq       no
+                    orcc      #%00000100          set zero
+                    rts
 
-* ENTRY: B=character to test
+no                  andcc     #%11111011          clear zero
+                    rts
 
-* EXIT: CC zero=1 if printable, 0 if not
-
-
- nam Is Char Printable?
- ttl Assembler Library Module
-
-
- section .text
-
-IS_PRINT:
- lbsr IS_CNTRL
- beq no
- orcc #%00000100 set zero
- rts
-
-no
- andcc #%11111011 clear zero
- rts
-
- endsect
+                    endsect
 

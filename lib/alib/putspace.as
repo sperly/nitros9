@@ -1,24 +1,19 @@
-****************************************
+;;; PUTSPACE
+;;;
+;;; Prints a space to the standard output.
+;;;
+;;; Dependencies: FPUTSPACE
+;;;
+;;; Entry:  None.
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
 
-* Subroutine to print a space to std. out
+                    section   .text
 
-* OTHER MODULES REQUIRED: FPUTSPACE
+PUTSPACE:           pshs      a
+                    lda       #1
+                    lbsr      FPUTSPACE
+                    puls      a,pc
 
-* ENTRY: none
-
-* EXIT: CC carry set if error (from I$WritLn)
-*       B  error code if any.
-
- nam Output One Space Char. to Std. Out
- ttl Assembler Library Module
-
-
- section .text
-
-PUTSPACE:
- pshs a
- lda #1
- lbsr FPUTSPACE
- puls a,pc
-
- endsect
+                    endsect

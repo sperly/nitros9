@@ -1,90 +1,87 @@
-*********************************************
-* 16 x 16 bit integer divide
+                    section   .bss
+negcount            rmb       1
+                    endsect
 
-* OTHER MODULES NEEDED: none
+                    section   .text
 
-* ENTRY: D = divisor
-*        X = dividend
+;;; SDIV16
+;;;
+;;; Signed 16x16 division.
+;;;
+;;; Entry:   D = The divisor.
+;;;          X = The dividend.
+;;;
+;;; Exit:    X = The remainder.
+;;;          D = The quotient.
 
-*  EXIT: X = quotient
-*        D = remainder
+SDIV16:             clr       negcount,u
+                    pshs      D,X
+                    tst       ,s
+                    bpl       testquo
+                    ldd       ,s
+                    comb
+                    coma
+                    addd      #$0001
+                    std       ,s
+                    inc       negcount,u
+testquo             tst       2,s
+                    bpl       ok
+                    ldd       2,s
+                    comb
+                    coma
+                    addd      #$0001
+                    std       2,s
+                    inc       negcount,u
+ok                  puls      d,x
+                    bsr       DIV16
+                    dec       negcount,u
+                    bne       goforit
+                    pshs      d,x
+                    ldd       ,s
+                    coma
+                    comb
+                    addd      #$0001
+                    std       ,s
+                    ldd       2,s
+                    coma
+                    comb
+                    addd      #$0001
+                    std       2,s
+                    puls      d,x
+goforit             rts
 
- nam 16x16 bit Divide
- ttl Assembler Library Module
 
+;;; DIV16
+;;;
+;;; Unsigned 16x16 division.
+;;;
+;;; Entry:   D = The divisor.
+;;;          X = The dividend.
+;;;
+;;; Exit:    X = The remainder.
+;;;          D = The quotient.
 
- section .bss
-negcount rmb 1
- endsect
+DIV16:              pshs      D,X                 save divisor & dividend
+                    lda       #16                 bit counter
+                    pshs      A
+                    clra                          initialize remainder
+                    clrb
 
- section .text
-
-* Signed Divide
-SDIV16:
- clr negcount,u
- PSHS D,X
- tst ,s
- bpl testquo
- ldd ,s
- comb
- coma
- addd #$0001
- std ,s
- inc negcount,u
-testquo
- tst 2,s
- bpl ok
- ldd 2,s
- comb
- coma
- addd #$0001
- std 2,s
- inc negcount,u
-ok
- puls d,x
- bsr DIV16
- dec negcount,u
- bne goforit
- pshs d,x
- ldd ,s
- coma
- comb
- addd #$0001
- std ,s
- ldd 2,s
- coma
- comb
- addd #$0001
- std 2,s 
- puls d,x
-goforit 
- rts
- 
-
-* Unsigned Divide
-DIV16:
- PSHS D,X save divisor & dividend
- LDA #16 bit counter
- PSHS A
- CLRA initialize remainder
- CLRB
-
-div1
- ASL 4,S shift dividend & quotient
- ROL 3,S
- ROLB shift dividend into B
- ROLA
- CMPD 1,S trial subtraction reqd?
- BLO div2
- SUBD 1,S yes, do subtraction
- INC 4,S increment quotient
+div1                asl       4,S                 shift dividend & quotient
+                    rol       3,S
+                    rolb                          shift dividend into B
+                    rola
+                    cmpd      1,S                 trial subtraction reqd?
+                    blo       div2
+                    subd      1,S                 yes, do subtraction
+                    inc       4,S                 increment quotient
 
 div2
- DEC ,S count down another bit
- BNE div1
- LDX 3,S get quotient
- LEAS 5,S clean stack
- RTS
+                    dec       ,S                  count down another bit
+                    bne       div1
+                    ldx       3,S                 get quotient
+                    leas      5,S                 clean stack
+                    rts
 
- endsect
+                    endsect
 

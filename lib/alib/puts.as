@@ -1,26 +1,20 @@
-***********************************
+;;; PUTS
+;;;
+;;; Prints a null-terminated string to the standard output.
+;;;
+;;; Dependencies: FPUTS
+;;;
+;;; Entry:   X = The address of the string to print.
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
 
-* Print a null terminated string to standard out.
+                    section   .text
 
-* OTHER MODULES NEEDED: fputs
+PUTS:               pshs      a
+                    lda       #1                  std out
+                    lbsr      FPUTS
+                    puls      a,pc
 
-* ENTRY: X=string to print
-
-* EXIT: CC carry set if error
-*       B error code (if any)
-
-
- nam Print String to Std. Out
- ttl Assembler Library Module
-
-
- section .text
-
-PUTS:
- pshs a
- lda #1 std out
- lbsr FPUTS
- puls a,pc
-
- endsect
+                    endsect
 

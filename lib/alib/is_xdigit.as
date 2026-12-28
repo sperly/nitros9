@@ -1,38 +1,32 @@
-*****************************************
+;;; IS_XDIGIT
+;;;
+;;; Test if a character is a hexadecimal digit from 0-9, a-f, or A-F.
+;;;
+;;; Dependencies: IS_DIGIT
+;;;
+;;; Entry:   B = The character to test.
+;;;
+;;; Exit:   CC = Zero is 1 if the character is a hexadecimal digit; otherwise,
+;;;              0.
+;;;
 
-* See if character in "B" is a hexdigit 0..9, A..F or a..f
+                    section   .text
 
-* OTHER MODULES NEEDED: IS_DIGIT
+IS_XDIGIT:          pshs      b
+                    lbsr      IS_DIGIT
+                    beq       exit                digits are okay
+                    cmpb      #'A
+                    blo       exit                exit, zero not set
+                    cmpb      #'f
+                    bhi       exit                zero not set
+                    cmpb      #'a
+                    bhs       yes
+                    cmpb      #'F
+                    bhi       exit
 
-* ENTRY: B=character to test
+yes                 orcc      #%00000100          set zero
 
-* EXIT: CC zero=1 if hex digit, 0 if not
+exit                puls      b,pc
 
- nam Is Char a Hex Digit?
- ttl Assembler Library Module
-
-
- section .text
-
-
-IS_XDIGIT:
- pshs b
- lbsr IS_DIGIT 
- beq exit digits are okay
- cmpb #'A 
- blo exit exit, zero not set
- cmpb #'f
- bhi exit zero not set
- cmpb #'a 
- bhs yes
- cmpb #'F
- bhi exit
- 
-yes
- orcc #%00000100 set zero
-
-exit
- puls b,pc
-
- endsect
+                    endsect
 

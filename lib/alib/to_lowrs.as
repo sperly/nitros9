@@ -1,30 +1,26 @@
-*******************************
+;;; TO_LOWRS
+;;;
+;;; Convert a null-terminated string to lowercase.
+;;;
+;;; Dependencies: TO_LOWER
+;;;
+;;; Entry:   X = The string to convert to lowercase.
+;;;
+;;; Exit:    X = The converted string.
+;;;
+;;; Preserves: all registers.
 
-* convert a null terminated string to all lowercase
+                    section   .text
 
-* OTHER MODULES NEEDED: TO_LOWER
+TO_LOWRS:           pshs      cc,b,x
 
-* ENTRY: X=start of string
+loop                ldb       ,x                  get char to check
+                    beq       exit                exit if all done
+                    lbsr      TO_LOWER            convert to upper
+                    stb       ,x+                 put back in string
+                    bra       loop                loop till done
 
-* EXIT:  all registers  preserved
+exit                puls      cc,b,x,pc
 
- nam Convert String to Lowercase
- ttl Assembler Library Module
-
- section .text
-
-TO_LOWRS:
- pshs cc,b,x
-
-loop
- ldb ,x get char to check
- beq exit exit if all done
- lbsr TO_LOWER convert to upper 
- stb ,x+ put back in string
- bra loop loop till done
-
-exit
- puls cc,b,x,pc
-
- endsect
+                    endsect
 

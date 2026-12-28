@@ -1,47 +1,49 @@
-***************************************
+                    section   .text
 
-* Subroutine to input a null terminated string.
+;;; FGETS_NOCR
+;;;
+;;; Read a string from a device and remove the carriage return from the input.
+;;;
+;;; Entry:   A = The path to read the string from.
+;;;          X = The address of the buffer that holds the string.
+;;;          Y = The maximum buffer size minus 1 (for the null character).
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
+;;;
+;;; The string entered must end with an end-of-record char (usually a $0D). The
+;;; null is appended for ease in string handling.
 
-* OTHER MODULES NEEDED: none
+FGETS_NOCR:         pshs      d,x
+                    bsr       FGETS
+                    bcs       bye
+                    tfr       y,d
+                    leax      -1,x
+                    clr       d,x
+bye                 puls      d,x,pc
 
-* ENTRY: A=path
-*        X=buffer for string
-*        Y=max buffer size (leave room for null!!)
+;;; FGETS
+;;;
+;;; Read a string from a device.
+;;;
+;;; Entry:   A = The path to read the string from.
+;;;          X = The address of the buffer that holds the string.
+;;;          Y = The maximum buffer size minus 1 (for the null character).
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
+;;;
+;;; The string entered must end with an end-of-record char (usually a $0D). The
+;;; null is appended for ease in string handling.
 
-* EXIT:  CC carry set if error (from I$ReadLn)
-*        B  error code if any
+FGETS:              pshs      a,x
+                    os9       I$ReadLn            get line
+                    bcs       exit                return error code
+                    tfr       y,d
+                    clr       d,x                 add null
+                    clrb                          no error..
 
+exit                puls      a,x,pc
 
-* NOTE: The string entered must end with an end-of-record char
-*       (usually a $0D), the null is appended for ease in string
-*       handling.
-
-
- nam Input Null Terminated String
- ttl Assembler Library Module
-
-
- section .text
-
-FGETS_NOCR:
- pshs d,x
- bsr FGETS
- bcs bye
- tfr y,d
- leax -1,x
- clr d,x
-bye puls d,x,pc
-
-FGETS:
- pshs a,x
- os9 I$ReadLn get line
- bcs exit return error code
- tfr y,d
- clr d,x add null
- clrb no error..
-
-exit
- puls a,x,pc
-
- endsect
+                    endsect
 

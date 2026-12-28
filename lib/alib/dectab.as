@@ -1,17 +1,10 @@
-*********************************************************************
+;;; DECTAB$
+;;;
+;;; The table of numbers that binary/decimal conversion routines use.
 
-* table of decimal numbers for use by binary/decimal conversion
-* routines.
+                    section   .text
 
+DECTAB$:            fdb       10000,1000,100,10,1,0
 
- nam Decimal Number Table
- ttl Assembler Library Module
-
-
- section .text
-
-DECTAB$:
- fdb 10000,1000,100,10,1,0
-
- endsect
+                    endsect
 

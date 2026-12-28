@@ -1,25 +1,20 @@
-***************************************
+;;; GETC
+;;;
+;;; Read a character from the standard input.
+;;
+;;; Dependencies: FGETC
+;;;
+;;; Entry:  None.
+;;;
+;;; Exit:    A = The character read from the standard input.
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
 
-* Subroutine to input one character from std in.
+                    section   .text
 
-* OTHER MODULES NEEDED: FGETC
+GETC:               clra                          std in
+                    lbra      FGETC
 
-* ENTRY: none
-
-
-* EXIT:  A  character
-*        CC carry set if error (from I$Read)
-*        B  error code if any
-
- nam Input Single Character
- ttl Assembler Library Module
-
-
- section .text
-
-GETC:
- clra std in
- lbra FGETC
-
- endsect
+                    endsect
 

@@ -1,28 +1,25 @@
-**********************************
+;;; STRCPY
+;;;
+;;; Copy a null-terminated string.
+;;;
+;;; Dependencies: STRNCPY
+;;;
+;;; Entry:   X = The address of the string to copy.
+;;;          Y = The address of the location to copy the string to.
+;;;
+;;; Exit:  None.
+;;;
+;;; Preserves: all registers except CC.
+;;;
+;;; Ensure that there is room in the copy buffer.
 
-* STRCPY: copy a null terminated string
-*         User must ensure there is room in buffer!!!
+                    section   .text
 
-* OTHER MODULES NEEDED: STRNCPY
+STRCPY:             pshs      d
+                    ldd       #$ffff              pass very long value to STRNCPY
+                    lbsr      STRNCPY             move it
+                    puls      d,pc
 
-* ENTRY: X=start of string to move
-*        Y=buffer for copy of string
-
-* EXIT: all regs preserved (except cc)
-
-
- nam Copy Null Term. String
- ttl Assembler Library Module
+                    endsect
 
 
- section .text
-
-STRCPY:
- pshs d
- ldd #$ffff pass very long value to STRNCPY
- lbsr STRNCPY move it
- puls d,pc
-
- endsect
-
-  

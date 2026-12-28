@@ -1,29 +1,21 @@
-************************************
+;;; MEMSET
+;;;
+;;; Sets memory to a specific value.
+;;;
+;;; Entry:   B = The value to set.
+;;;          X = The start address.
+;;;          Y = The number of bytes to set.
+;;;
+;;; Preserves: all registers except CC.
 
-* MEMSET: Set bytes in memory to specified value
+                    section   .text
 
-* OTHER MODULES NEEDED: none
+MEMSET:             pshs      x,y
 
-* ENTRY: X=start of memory
-*        Y=number of bytes to set
-*        B=character to set
+loop:               stb       ,x+
+                    leay      -1,y                dec count
+                    bne       loop                till zero
 
-* EXIT: all registers (except cc) preserved 
+                    puls      x,y,pc
 
- nam Set memory
- ttl Assembler Library Module
-
-
- section .text
-
-MEMSET:
- pshs x,y
-
-loop
- stb ,x+
- leay -1,y dec count
- bne loop till zero
-
- puls x,y,pc
-
- endsect
+                    endsect

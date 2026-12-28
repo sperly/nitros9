@@ -1,29 +1,22 @@
-*****************************************
+;;; IS_ALNUM
+;;;
+;;; Test if a character is alphanumeric.
+;;;
+;;; Dependencies: IS_ALPHA, IS_DIGIT
+;;;
+;;; Entry:   B = The character to test.
+;;;
+;;; Exit:   CC = Zero is 1 if the character is alphanumeric; otherwise, 0.
+;;;
 
-* See if character in "B" is a alpha letter a..z or A..Z or digit 0..9
+                    section   .text
 
-* OTHER MODULES NEEDED: IS_ALPHA, IS_DIGIT
+IS_ALNUM:           lbsr      IS_ALPHA
+                    beq       yes                 upper/lowercase letters are alphanumeric
+                    lbsr      IS_DIGIT            last chance to set flags.
 
-* ENTRY: B=character to test
-
-* EXIT: CC zero=1 if alphanumeric, 0 if not
-
-
- nam Is Char AlphaNumeric?
- ttl Assembler Library Module
-
-
- section .text
-
-
-IS_ALNUM:
- lbsr IS_ALPHA
- BEQ yes upper/lowercase letters are alphanumeric
- lbsr IS_DIGIT last chance to set flags.
-
-yes
- rts
+yes                 rts
 
 
- endsect
+                    endsect
 

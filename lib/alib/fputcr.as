@@ -1,23 +1,17 @@
-****************************************
+;;; FPUTCR
+;;;
+;;; Prints a carriage return to a device.
+;;;
+;;; Dependencies: FPUTC
+;;;
+;;; Entry:   A = The path to print to.
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
 
-* Subroutine to print a carriage return 
+                    section   .text
 
-* OTHER MODULES REQUIRED: FPUTC
+FPUTCR:             ldb       #$0d
+                    lbra      FPUTC
 
-* ENTRY: A=path
-
-* EXIT: CC carry set if error (from I$WritLn)
-*       B  error code if any.
-
-
- nam Output Carriage Return
- ttl Assembler Library Module
-
-
- section .text
-
-FPUTCR:
- ldb #$0d
- lbra FPUTC
-
- endsect
+                    endsect

@@ -1,25 +1,21 @@
+;;; PUTC
+;;;
+;;; Prints one character to the standard output.
+;;;
+;;; Dependencies: FPUTC
+;;;
+;;; Entry:   B = The character to print.
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
 **********************************
 
-* Put single character to standard out.
+                    section   .text
 
-* OTHER MODULES NEEDED: FPUTC
+PUTC:               pshs      a
+                    lda       #1                  stn out
+                    lbsr      FPUTC
+                    puls      a,pc
 
-* ENTRY: B=character to print
-
-* EXIT: CC carry set if error
-*       B=error code if any
-
- nam Print Char to Std. Out
- ttl Assembler Library Module
-
-
- section .text
-
-PUTC:
- pshs a
- lda #1 stn out
- lbsr FPUTC
- puls a,pc
-
- endsect
+                    endsect
 

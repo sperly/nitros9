@@ -1,36 +1,27 @@
-**********************************
+;;; STRHLEN
+;;;
+;;; Find the length of a sign bit-terminated string.
+;;;
+;;; Entry:   X = The address of the string.
+;;;
+;;; Exit:    D = The length of the string.
+;;;
+;;; Preserves: all registers except D and CC.
+;;;
+;;; The sign bit byte is included in the count.
 
-* String Length: find length of sign-bit terminated string.
-*          note: sign-bit set byte IS included in count.
+                    section   .text
 
-* OTHER MODULES NEEDED: none
+STRHLEN:            pshs      x
+                    clra                          it'll be at least one byte long
+                    clrb
 
+loop                addd      #1                  bump count
+                    tst       ,x+                 end?
+                    bpl       loop
 
-* ENTRY: X=start of string
+                    puls      x,pc
 
-
-* EXIT: D=length
-*       all other regs (except cc) preserved
-
-
- nam Find sign-bit term. String Length
- ttl Assembler Library Module
+                    endsect
 
 
- section .text
-
-STRHLEN:
- pshs x
- clra it'll be at least one byte long
- clrb
-
-loop
- addd #1 bump count
- tst ,x+ end?
- bpl loop
-
- puls x,pc
-
- endsect
-
-  

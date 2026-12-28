@@ -1,26 +1,21 @@
-***************************************
+;;; GETY
+;;;
+;;; Read a single word from the standard input
+;;;
+;;; Dependencies: FGETY
+;;;
+;;; Entry:  None
+;;;
+;;; Exit:    Y = The read value.
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
 
-* Subroutine to input a word in Y
+                    section   .text
 
-* OTHER MODULES NEEDED: FGETY
+GETY:               pshs      a
+                    clra                          std in
+                    lbsr      FGETY
+                    puls      a,pc
 
-* ENTRY: none
-
-
-* EXIT:  Y  value
-*        CC carry set if error (from I$Read)
-*        B  error code if any
-
- nam Input Word for stdin
- ttl Assembler Library Module
-
-
- section .text
-
-GETY:
- pshs a
- clra std in
- lbsr FGETY
- puls a,pc
-
- endsect
+                    endsect

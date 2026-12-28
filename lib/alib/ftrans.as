@@ -1,75 +1,63 @@
-***************************************
+;;; FTRANS
+;;;
+;;; Transfer data between fpaths.
+;;;
+;;; Entry:   A = The source path.
+;;;          B = The destination path.
+;;;          X = The address of the buffer to transfer.
+;;;          Y = The number of bytes to transfer.
+;;;          U = The buffer size.
+;;;
+;;; Error:   B = A non-zero error code.
+;;;         CC = Carry flag set to indicate error.
 
-* Subroutine to transfer data for one file to another
+* This sets up a stack frame used for variable references.
 
-* OTHER MODULES NEEDED: none
+                    section   .data
 
-* ENTRY: A=source path
-*        B=destination path
-*        Y=number of bytes to transfer
-*        X=buffer for this routine
-*        U=buffer size
+count               rmb       2                   number of bytes to transfer (2nd Y)
+inpath              rmb       1                   source file (A)
+Breg                rmb       1                   copy of B register
+outpath             equ       Breg                dest file
+buffer              rmb       2                   buffer memory (X)
+                    rmb       2                   copy of Y
+bufsize             rmb       2                   buffer size (U)
 
+                    endsect
 
-* EXIT:  CC carry set if error (from I$Read or I$Write)
-*        B  error code if any
+                    section   .text
 
- nam File data transfer
- ttl Assembler Library Module
+FTRANS:             pshs      a,b,x,y,u
+                    pshs      y
 
- section .data
+loop                ldy       count,s             bytes left to send
+                    beq       exit                all done?
 
-* this sets up a stack frame used for variable references
+                    lda       inpath,s            source file
+                    ldx       buffer,s            buffer area
+                    cmpy      bufsize,s           is remainder > buffer size
+                    blo       get                 no, get all of remainder
+                    ldy       bufsize,s           use buffer size
 
-count   rmb 2     number of bytes to transfer (2nd Y)
-inpath  rmb 1     source file (A)
-Breg    rmb 1     copy of B register
-outpath equ Breg  dest file
-buffer  rmb 2     buffer memory (X)
-        rmb 2     copy of Y
-bufsize rmb 2     buffer size (U)
+get                 os9       I$Read              get data
+                    bcs       error
+                    lda       outpath,s
+                    os9       I$Write
+                    bcs       error
 
- endsect
+                    pshs      y                   number of bytes got/sent
+                    ldd       count+2,s           adjust count remaining
+                    subd      ,s++
+                    std       count,s
+                    bra       loop
 
- section .text
+exit                clra                          no error
+                    bra       exit2
 
-FTRANS:
- pshs a,b,x,y,u
- pshs y
+error               coma                          signal error
+                    stb       Breg,s              set B
 
-loop
- ldy count,s bytes left to send
- beq exit all done?
+exit2               puls      y
+                    puls      a,b,x,y,u,pc
 
- lda inpath,s source file
- ldx buffer,s buffer area
- cmpy bufsize,s is remainder > buffer size
- blo get no, get all of remainder
- ldy bufsize,s use buffer size
-
-get
- os9 I$Read get data
- bcs error
- lda outpath,s
- os9 I$Write
- bcs error
-
- pshs y number of bytes got/sent
- ldd count+2,s adjust count remaining
- subd ,s++
- std count,s
- bra loop
-
-exit
- clra no error
- bra exit2
-
-error
- coma signal error
- stb Breg,s set B
-
-exit2
- puls y
- puls a,b,x,y,u,pc
-
- endsect
+                    endsect

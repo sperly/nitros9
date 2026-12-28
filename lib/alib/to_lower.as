@@ -1,30 +1,23 @@
-***************************************************
+;;; TO_LOWER
+;;;
+;;; Convert a character to lowercase.
+;;;
+;;; Dependencies: IS_UPPER
+;;;
+;;; Entry:   B = The character to convert to lowercase
+;;;
+;;; Exit:    B = The lowercase version of the character.
+;;;
+;;; All registers except B are preserved, including CC.
 
-* Convert character in "B" to lowercase
+                    section   .text
 
-* OTHER MODULES NEEDED: IS_UPPER
+TO_LOWER:           pshs      cc
+                    lbsr      IS_UPPER            only uppercase can be converted
+                    bne       tolox               no upper, exit
+                    addb      #$20                make lowercase
 
-* ENTRY: B=ascii value of character to convert
+tolox               puls      cc,pc
 
-* EXIT: B=ascii value of character in lowercase
+                    endsect
 
-* Note: control codes, etc. are not effected.
-
-
- nam Convert Char to Lowercase
- ttl Assembler Library Module
-
-
- section .text
-
-TO_LOWER:
- pshs cc
- lbsr IS_UPPER only uppercase can be converted
- bne tolox no upper, exit
- addb #$20 make lowercase
-
-tolox
- puls cc,pc
-
- endsect
- 

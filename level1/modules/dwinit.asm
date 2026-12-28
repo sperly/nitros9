@@ -2,36 +2,43 @@
 *
 * DWInit
 *    Initialize DriveWire for CoCo Bit Banger
+    
+                    ifne      MEGAMINIMPI
+                    use dwinit/dwinit_mmmpi.asm
+                    endc
 
-DWInit
-               IFNE     ARDUINO
+                    ifne      wildbits
+                    ifne      DWIO_WIZFI
+                    use dwinit_wildbits_wizfi.asm
+                    else
+                    use dwinit_wildbits_serial.asm
+                    endc
+                    endc
 
-* setup PIA PORTA (read)
-               clr       $FF51
-               clr       $FF50
-               lda       #$2C
-               sta       $FF51
+                    ifne      ARDUINO
+                    use dwinit/dwinit_arduino.asm
+                    endc
 
-* setup PIA PORTB (write)
-               clr       $FF53
-               lda       #$FF
-               sta       $FF52
-               lda       #$2C
-               sta       $FF53
-               rts
+                    ifne      BECKER
+                    use dwinit/dwinit_none.asm
+                    endc
 
-               ELSE
+                    ifne      JMCPBCK+atari
+                    use dwinit/dwinit_none.asm
+                    endc
 
-               pshs      a,x
-               IFDEF     PIA1Base
-               ldx       #PIA1Base           $FF20
-               clr       1,x                 clear CD
-               lda       #%11111110
-               sta       ,x
-               lda       #%00110100
-               sta       1,x
-               lda       ,x
-               ENDC
-               puls       a,x,pc
+                    ifne      BECKERTO
+                    use dwinit/dwinit_none.asm
+                    endc
 
-               ENDC
+                    ifne      SY6551N
+                    use dwinit/dwinit_none.asm
+                    endc
+
+                  IFNE    picothing
+                    use       dwinit/dwinit_picothing.asm
+                  ENDC
+
+                  IFEQ    BECKER+JMCPBCK+ARDUINO+BECKERTO+SY6551N+wildbits+MEGAMINIMPI+atari+picothing
+                    use dwinit/dwinit_bb.asm
+                    endc

@@ -1,29 +1,21 @@
-*****************************************
+;;; IS_UPPER
+;;;
+;;; Test if a character is an uppercase letter from A-Z.
+;;;
+;;; Entry:   B = The character to test.
+;;;
+;;; Exit:   CC = Zero is 1 if the character is an uppercase letter; otherwise,
+;;;              0.
+;;;
+                    section   .text
 
-* See if character in "B" is a uppercase letter
+IS_UPPER:           cmpb      #'A
+                    blo       no                  not uppercase, zero cleared
+                    cmpb      #'Z                 if equal, zero set
+                    bhi       no                  not upperc, zero cleared
+                    orcc      #%00000100          set zero
 
-* OTHER MODULES NEEDED: none
+no                  rts
 
-* ENTRY: B=character to test
-
-* EXIT: CC zero=1 if uppercase, 0 if not
-
- nam Is Char Uppercase?
- ttl Assembler Library Module
-
-
- section .text
-
-
-IS_UPPER:
- cmpb #'A 
- blo no not uppercase, zero cleared
- cmpb #'Z if equal, zero set
- bhi no not upperc, zero cleared
- orcc #%00000100 set zero
-
-no
- rts
-
- endsect
+                    endsect
 
